@@ -1,0 +1,110 @@
+/* Mon Accueil : vert sapin, bois et laiton.
+   Écrit pour les navigateurs anciens des TV Samsung (pas de grid, pas de gap). */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-variant-numeric: lining-nums;
+  -webkit-font-feature-settings: "lnum" 1;
+  font-feature-settings: "lnum" 1;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #16281f;
+  color: #f1ead9;
+  font-family: "Jost", "Samsung One", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 300;
+}
+
+/* Fond : photo + dégradé vert si la photo manque */
+#fond {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: #1c3327 url("fond.jpg") center center / cover no-repeat;
+}
+#voile {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(180deg,
+    rgba(14, 28, 21, 0.55) 0%,
+    rgba(14, 28, 21, 0.25) 40%,
+    rgba(14, 28, 21, 0.70) 75%,
+    rgba(10, 20, 15, 0.92) 100%);
+}
+
+#ecran {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  padding: 70px 110px 80px;
+}
+
+/* En-tête */
+#haut {
+  display: flex; justify-content: space-between; align-items: center;
+  height: 90px;
+}
+#salut {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 44px; font-weight: 400; letter-spacing: 1px;
+  color: #e9dfc6;
+}
+#meteo { display: flex; align-items: center; }
+#meteo-icone { width: 64px; height: 64px; margin-right: 18px; color: #c9a45c; }
+#meteo-icone svg { width: 64px; height: 64px; }
+#meteo-temp {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 48px; line-height: 1; font-weight: 400;
+}
+#meteo-detail {
+  font-size: 20px; letter-spacing: 3px; text-transform: uppercase;
+  color: #b8ad93; margin-top: 6px;
+}
+
+/* Heure et date */
+#centre { text-align: center; margin-top: 130px; }
+#heure {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 210px; font-weight: 300; line-height: 1; letter-spacing: 4px;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+}
+#filet {
+  width: 120px; height: 1px; margin: 34px auto 28px;
+  background: #c9a45c;
+}
+#date {
+  font-size: 30px; letter-spacing: 8px; text-transform: uppercase;
+  color: #ded3b8;
+}
+
+/* Rangée d'applis */
+#applis {
+  position: absolute; left: 110px; right: 110px; bottom: 90px;
+  display: flex; justify-content: center;
+}
+.appli {
+  width: 190px; height: 120px; margin: 0 10px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  background: rgba(22, 40, 31, 0.78);
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  border-radius: 14px;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.appli .nom {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 30px; font-weight: 500; color: #f1ead9;
+}
+.appli .trait {
+  width: 26px; height: 3px; border-radius: 2px; margin-top: 12px; opacity: 0.85;
+}
+.appli.active {
+  transform: scale(1.12);
+  background: rgba(241, 234, 217, 0.96);
+  border-color: #c9a45c;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+.appli.active .nom { color: #16281f; }
+.appli.absente { opacity: 0.45; }
+
+#message {
+  position: absolute; left: 0; right: 0; bottom: 34px;
+  text-align: center; font-size: 22px; letter-spacing: 1px; color: #d9c79c;
+  opacity: 0; transition: opacity 0.3s ease;
+}
+#message.visible { opacity: 1; }

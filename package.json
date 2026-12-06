@@ -1,9 +1,10 @@
 {
   "name": "mon-accueil-tv",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "appName": "Mon Accueil",
   "description": "Écran d'accueil personnalisé : heure, date, météo de Boucau et mes applis.",
   "packageType": "app",
   "appPath": "index.html",
-  "keys": []
+  "keys": [],
+  "serviceFile": "service.js"
 }

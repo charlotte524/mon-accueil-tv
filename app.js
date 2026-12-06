@@ -147,40 +147,60 @@ function afficherMessage(txt) {
   messageTimer = setTimeout(function () { m.className = ""; }, 4000);
 }
 
-// Retrouve l'identifiant de chaque appli installée sur la TV à partir de son nom.
+// Le service (service.js) tourne dans TizenBrew et a le droit d'ouvrir les applis.
+var SERVICE = "http://127.0.0.1:8099";
+
+function appelService(chemin, ok, echec) {
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", SERVICE + chemin, true);
+  xhr.timeout = 4000;
+  xhr.onload = function () {
+    try { ok(JSON.parse(xhr.responseText)); } catch (e) { echec(); }
+  };
+  xhr.onerror = echec;
+  xhr.ontimeout = echec;
+  xhr.send();
+}
+
+// Retrouve l'identifiant de chaque appli installée à partir de son nom.
+// Le service démarre en même temps que la page : on réessaie quelques fois.
+var essaisListe = 0;
 function trouverApplisInstallees() {
-  if (typeof tizen === "undefined" || !tizen.application) return;
-  try {
-    tizen.application.getAppsInfo(function (liste) {
-      for (var a = 0; a < APPS.length; a++) {
-        var trouve = null;
-        for (var k = 0; k < liste.length; k++) {
-          if (APPS[a].cherche.test(liste[k].name || "")) { trouve = liste[k].id; break; }
-        }
-        if (trouve) APPS[a].idTrouve = trouve;
+  appelService("/applis", function (r) {
+    if (!r.ok || !r.applis) return;
+    for (var a = 0; a < APPS.length; a++) {
+      for (var k = 0; k < r.applis.length; k++) {
+        if (APPS[a].cherche.test(r.applis[k].nom || "")) { APPS[a].idTrouve = r.applis[k].id; break; }
       }
-    }, function () {});
+    }
+  }, function () {
+    essaisListe++;
+    if (essaisListe < 10) setTimeout(trouverApplisInstallees, 1500);
+  });
+}
+
+// Plan B si le service ne répond pas : l'interface réseau interne de la TV.
+function lancerParReseau(id) {
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "http://127.0.0.1:8001/api/v2/applications/" + id, true);
+    xhr.send();
   } catch (e) {}
 }
 
 function lancer(app) {
   var id = app.idTrouve || app.id;
-  if (typeof tizen === "undefined" || !tizen.application) {
-    afficherMessage("Lancement impossible ici (API Tizen non disponible).");
-    return;
-  }
   if (!id) {
     afficherMessage(app.nom + " n'a pas été trouvée sur la TV. Est-elle installée ?");
     return;
   }
   afficherMessage("Ouverture de " + app.nom + "…");
-  try {
-    tizen.application.launch(id, function () {}, function () {
-      afficherMessage("Impossible d'ouvrir " + app.nom + ".");
-    });
-  } catch (e) {
-    afficherMessage("Impossible d'ouvrir " + app.nom + ".");
-  }
+  appelService("/lancer?id=" + encodeURIComponent(id), function (r) {
+    if (!r.ok) afficherMessage("Impossible d'ouvrir " + app.nom + " (" + (r.erreur || "erreur") + ").");
+  }, function () {
+    lancerParReseau(id);
+    afficherMessage("Service indisponible, essai par une autre méthode…");
+  });
 }
 
 /* ===== Télécommande ===== */
@@ -193,7 +213,23 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
+/* ===== Mise à l'échelle : la page est dessinée en 1920×1080 puis adaptée à l'écran ===== */
+
+function adapterEcran() {
+  var l = window.innerWidth || document.documentElement.clientWidth || 1920;
+  var h = window.innerHeight || document.documentElement.clientHeight || 1080;
+  var s = Math.min(l / 1920, h / 1080);
+  var b = document.body.style;
+  b.webkitTransformOrigin = "0 0";
+  b.transformOrigin = "0 0";
+  b.webkitTransform = "scale(" + s + ")";
+  b.transform = "scale(" + s + ")";
+}
+window.addEventListener("resize", adapterEcran);
+
 /* ===== Démarrage ===== */
+
+adapterEcran();
 
 construireApplis();
 photoSuivante();

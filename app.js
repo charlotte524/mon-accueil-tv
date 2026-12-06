@@ -5,6 +5,10 @@
 
 var PRENOM = "Charlotte";
 
+// Fonds d'écran (dans le dossier app) et durée d'affichage de chaque photo
+var FONDS = ["fond1.jpg", "fond2.jpg", "fond3.jpg", "fond4.jpg", "fond5.jpg", "fond6.jpg"];
+var DUREE_PHOTO = 60; // secondes
+
 // Météo : Boucau (64)
 var METEO = { ville: "Boucau", lat: 43.5236, lon: -1.4867 };
 
@@ -37,6 +41,28 @@ function majHeure() {
     JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()];
   var salut = (h >= 5 && h < 18) ? "Bonjour" : "Bonsoir";
   document.getElementById("salut").textContent = salut + " " + PRENOM;
+}
+
+/* ===== Diaporama ===== */
+
+var indexFond = -1;
+var calqueVisible = null;
+
+function photoSuivante() {
+  if (!FONDS.length) return;
+  indexFond = (indexFond + 1) % FONDS.length;
+  var a = document.getElementById("fond-a");
+  var b = document.getElementById("fond-b");
+  var cible = (calqueVisible === a) ? b : a;
+  var ancien = calqueVisible;
+  var img = new Image();
+  img.onload = function () {
+    cible.style.backgroundImage = "url('" + FONDS[indexFond] + "')";
+    cible.className = "fond visible";
+    if (ancien) ancien.className = "fond";
+    calqueVisible = cible;
+  };
+  img.src = FONDS[indexFond];
 }
 
 /* ===== Météo (Open-Meteo, gratuit, sans clé) ===== */
@@ -170,6 +196,8 @@ document.addEventListener("keydown", function (e) {
 /* ===== Démarrage ===== */
 
 construireApplis();
+photoSuivante();
+setInterval(photoSuivante, DUREE_PHOTO * 1000);
 majHeure();
 majMeteo();
 trouverApplisInstallees();

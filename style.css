@@ -16,11 +16,14 @@ html, body {
   font-weight: 300;
 }
 
-/* Fond : photo + dégradé vert si la photo manque */
-#fond {
+/* Fond : diaporama de photos (fondu enchaîné), vert sapin si aucune photo */
+.fond {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  background: #1c3327 url("fond.jpg") center center / cover no-repeat;
+  background: #1c3327 center center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 2.5s ease;
 }
+.fond.visible { opacity: 1; }
 #voile {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   background: linear-gradient(180deg,
@@ -108,3 +111,18 @@ html, body {
   opacity: 0; transition: opacity 0.3s ease;
 }
 #message.visible { opacity: 1; }
+
+/* Lisibilité sur les photos chargées */
+#voile {
+  background:
+    radial-gradient(ellipse 900px 420px at 50% 42%, rgba(10, 20, 15, 0.45), rgba(10, 20, 15, 0) 70%),
+    linear-gradient(180deg,
+      rgba(14, 28, 21, 0.62) 0%,
+      rgba(14, 28, 21, 0.30) 40%,
+      rgba(14, 28, 21, 0.72) 75%,
+      rgba(10, 20, 15, 0.92) 100%);
+}
+#salut, #meteo-temp, #meteo-detail, #date, #heure {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 0, 0, 0.45);
+}
+#meteo-detail, #date { color: #efe6cf; font-weight: 400; }

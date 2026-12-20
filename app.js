@@ -19,8 +19,6 @@ var APPS = [
   { nom: "Netflix",     couleur: "#e50914", cherche: /netflix/i,               id: "3201907018807" },
   { nom: "Prime Video", couleur: "#00a8e1", cherche: /prime\s*video|amazon/i,  id: "3201910019365" },
   { nom: "Disney+",     couleur: "#3a6cf4", cherche: /disney/i,                id: "3201901017640" },
-  { nom: "france.tv",   couleur: "#2f62ff", cherche: /france\s*\.?\s*tv/i },
-  { nom: "Deezer",      couleur: "#a238ff", cherche: /deezer/i,                id: "3201608010191" },
   { nom: "YouTube",     couleur: "#ff0000", cherche: /^youtube$/i,             id: "111299001912" },
   { nom: "Spotify",     couleur: "#1db954", cherche: /spotify/i,               id: "3201606009684" }
 ];
